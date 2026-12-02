@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رفيق الحفظ الذكي | لبنان بين ١٩٢٠ و١٩٢٦</title>
+    <!-- تحميل خطوط جوجل العربية العصرية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        indigo: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* تأثير تمويه الكلمات المفتاحية للتسميع */
+        .keyword-token {
+            display: inline-block;
+            background-color: #d1fae5;
+            color: #065f46;
+            font-weight: 800;
+            padding: 1px 8px;
+            border-radius: 6px;
+            border-bottom: 2px solid #10b981;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            margin: 1px 2px;
+        }
+
+        .hide-mode .keyword-token:not(.revealed) {
+            color: transparent !important;
+            background-color: #cbd5e1;
+            border-bottom-color: #94a3b8;
+            text-shadow: 0 0 10px rgba(71, 85, 105, 0.8);
+            user-select: none;
+            position: relative;
+        }
+
+        .hide-mode .keyword-token:not(.revealed):hover {
+            background-color: #94a3b8;
+            transform: scale(1.03);
+        }
+
+        .hide-mode .keyword-token.revealed {
+            background-color: #fef3c7;
+            color: #92400e;
+            border-bottom-color: #f59e0b;
+            animation: popReveal 0.35s ease-out;
+        }
+
+        @keyframes popReveal {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            60% { transform: scale(1.06); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* تأثيرات البطاقة ثلاثية الأبعاد (Flashcards) */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flashcard-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front,
+        .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+
+        /* شريط التمرير المخصص */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* حركة احتفالية خفيفة */
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-35px) scale(1.2); }
+        }
+        .xp-float {
+            animation: floatUp 0.9s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 selection:bg-emerald-200 selection:text-emerald-900">
+
+    <!-- رسالة تنبيه عائمة مخصصة (بديل alert) -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- الرأس العلوي (Header) -->
+    <header class="bg-gradient-to-l from-emerald-900 via-emerald-800 to-indigo-950 text-white shadow-xl sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- عنوان الدرس والشعار -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center text-2xl shadow-inner">
+                        🇱🇧
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider bg-emerald-500/30 text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-400/30">
+                                تاريخ لبنان • الملخص المحدد
+                            </span>
+                        </div>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white mt-0.5">
+                            لبنان بين سنة ١٩٢٠ وسنة ١٩٢٦
+                        </h1>
+                        <p class="text-xs text-emerald-100/80 hidden sm:block">
+                            الانتداب الفرنسي ودولة لبنان الكبير
+                        </p>
+                    </div>
+                </div>
+
+                <!-- عداد النقاط والنجوم + زر الحفظ أوفلاين -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- عداد النقاط XP -->
+                    <div class="relative flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-2xl shadow-sm">
+                        <span class="text-amber-400 text-lg">⭐</span>
+                        <div class="leading-tight">
+                            <div class="text-[10px] text-emerald-200 font-semibold">نقاط الحفظ</div>
+                            <div id="xp-display" class="text-sm sm:text-base font-black text-white">0 XP</div>
+                        </div>
+                        <div id="xp-animation-anchor" class="absolute -top-2 left-1/2 -translate-x-1/2 pointer-events-none"></div>
+                    </div>
+
+                    <!-- زر تحميل نسخة أوفلاين -->
+                    <button onclick="downloadOfflineHTML()" title="حفظ الملف على الهاتف أو الكمبيوتر للعمل بدون إنترنت" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-emerald-950 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl shadow-lg shadow-emerald-950/30 transition-all cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        <span>حفظ نسخة أوفلاين (HTML)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط التقدم العام -->
+            <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-3">
+                <span class="text-xs font-bold text-emerald-100 shrink-0">نسبة إتقان الدرس:</span>
+                <div class="flex-1 h-2.5 bg-black/30 rounded-full overflow-hidden p-0.5">
+                    <div id="overall-progress-bar" class="h-full bg-gradient-to-l from-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <span id="overall-progress-text" class="text-xs font-black text-amber-300 w-10 text-left">0%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط التنقل بين أنماط التعلم الأربعة -->
+    <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-[108px] sm:top-[114px] z-30">
+        <div class="max-w-6xl mx-auto px-3 py-2">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist">
+                <button onclick="switchTab('smart')" id="tab-btn-smart" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm transition-all cursor-pointer bg-emerald-600 text-white shadow-md shadow-emerald-600/20">
+                    <span class="text-base">📖</span>
+                    <span>الحفظ الذكي</span>
+                </button>
+                <button onclick="switchTab('flashcards')" id="tab-btn-flashcards" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <span class="text-base">🃏</span>
+                    <span>البطاقات التفاعلية</span>
+                </button>
+                <button onclick="switchTab('blanks')" id="tab-btn-blanks" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <span class="text-base">🧩</span>
+                    <span>أكمل الفراغ</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-btn-quiz" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <span class="text-base">⚡</span>
+                    <span>اختبار سريع</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- القسم الأول: وضع الحفظ الذكي (Smart Reveal)                 -->
+        <!-- ========================================================= -->
+        <section id="view-smart" class="space-y-6">
+            <!-- شريط التحكم بالحفظ الذكي -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 text-center sm:text-right">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl shrink-0">
+                        🧠
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-slate-800 text-base sm:text-lg">طريقة التسميع الذكي</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">أخفِ الكلمات المفتاحية (التواريخ والأسماء) ثم اضغط على كل فراغ لاختبار حفظك!</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+                    <button id="toggle-hide-btn" onclick="toggleHideKeywords()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-lg shadow-indigo-600/25 transition-all cursor-pointer">
+                        <span id="toggle-hide-icon">🙈</span>
+                        <span id="toggle-hide-text">إخفاء الكلمات المفتاحية للتسميع</span>
+                    </button>
+                    <button id="reveal-all-temp-btn" onclick="revealAllCurrent()" class="hidden bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs px-3.5 py-3 rounded-2xl transition-all cursor-pointer" title="إظهار الكل">
+                        إظهار الكل
+                    </button>
+                </div>
+            </div>
+
+            <!-- حاوية البطاقات الدراسية (يتم توليدها ديناميكياً بدقة مطابقة للنص) -->
+            <div id="smart-sections-container" class="space-y-8"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- القسم الثاني: البطاقات التفاعلية (Flashcards)              -->
+        <!-- ========================================================= -->
+        <section id="view-flashcards" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-extrabold text-slate-800 text-lg">بطاقات الذاكرة السريعة (١٢ بطاقة)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">اقرأ السؤال، حاول الإجابة غيباً، ثم اضغط على البطاقة لقلبها والتحقق!</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="fc-counter" class="bg-indigo-50 text-indigo-700 font-extrabold text-sm px-3.5 py-1.5 rounded-xl border border-indigo-100">
+                        البطاقة 1 من 12
+                    </span>
+                    <button onclick="resetFlashcardsFilter()" id="fc-filter-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer">
+                        عرض الكل
+                    </button>
+                </div>
+            </div>
+
+            <!-- منطقة البطاقة ثلاثية الأبعاد -->
+            <div class="max-w-2xl mx-auto">
+                <div onclick="flipFlashcard()" class="perspective-1000 h-[340px] sm:h-[360px] cursor-pointer select-none group">
+                    <div id="flashcard-inner" class="flashcard-inner shadow-xl rounded-3xl">
+                        <!-- الوجه الأمامي (السؤال) -->
+                        <div class="flashcard-front bg-gradient-to-br from-white to-slate-50 border-2 border-indigo-100 p-6 sm:p-8 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span id="fc-category" class="text-xs font-extrabold bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
+                                    القسم الأول
+                                </span>
+                                <span id="fc-status-badge" class="text-xs font-bold text-slate-400">
+                                    اضغط لقلب البطاقة 🔄
+                                </span>
+                            </div>
+
+                            <div class="my-auto text-center px-2">
+                                <div class="text-3xl mb-3">❓</div>
+                                <h3 id="fc-question" class="text-xl sm:text-2xl font-black text-slate-800 leading-relaxed">
+                                    ...
+                                </h3>
+                            </div>
+
+                            <div class="text-center text-xs text-slate-400 font-semibold">
+                                تلميح: فكّر بالإجابة كاملة قبل قلب البطاقة
+                            </div>
+                        </div>
+
+                        <!-- الوجه الخلفي (الإجابة) -->
+                        <div class="flashcard-back bg-gradient-to-br from-emerald-900 to-indigo-950 text-white border-2 border-emerald-500/40 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+                            <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
+                                <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                                    <span>💡</span> الإجابة النموذجية من الكتاب
+                                </span>
+                                <span class="text-xs text-white/60">اضغط للعودة للسؤال</span>
+                            </div>
+
+                            <div id="fc-answer" class="my-auto py-3 text-base sm:text-lg font-bold leading-relaxed text-emerald-50">
+                                ...
+                            </div>
+
+                            <div class="text-center text-xs text-emerald-300/80">
+                                قيّم حفظك باستخدام الأزرار بالأسفل 👇
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أزرار التقييم والتنقل -->
+                <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+                        <button onclick="prevFlashcard()" class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold shadow-sm transition active:scale-95 cursor-pointer" title="السابق">
+                            ➡️ السابق
+                        </button>
+                        <button onclick="nextFlashcard()" class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold shadow-sm transition active:scale-95 cursor-pointer" title="التالي">
+                            التالي ⬅️
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 w-full sm:w-auto justify-center">
+                        <button onclick="markFlashcardReview()" class="flex-1 sm:flex-initial py-3 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-sm transition active:scale-95 cursor-pointer">
+                            🔁 تحتاج مراجعة
+                        </button>
+                        <button onclick="markFlashcardMastered()" class="flex-1 sm:flex-initial py-3 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition active:scale-95 cursor-pointer">
+                            حفظتها! (+10 XP) 🌟
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- القسم الثالث: أكمل الفراغ (Fill-in-the-Blanks)            -->
+        <!-- ========================================================= -->
+        <section id="view-blanks" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-extrabold text-slate-800 text-lg">تمرين أكمل الفراغ من بنك الكلمات</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">اختر الكلمة المناسبة من الصندوق بالأسفل لملء الفراغ المحدد في جمل الكتاب.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="blanks-round-badge" class="bg-emerald-50 text-emerald-700 font-extrabold text-sm px-3.5 py-1.5 rounded-xl border border-emerald-200">
+                        الجولة 1 من 5
+                    </span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 space-y-6">
+                <!-- عنوان الفقرة الحالية -->
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <span id="blanks-topic" class="text-sm font-extrabold text-indigo-600 bg-indigo-50 px-3.5 py-1 rounded-full">
+                        ...
+                    </span>
+                    <button onclick="resetCurrentBlankRound()" class="text-xs font-bold text-slate-500 hover:text-rose-600 flex items-center gap-1 cursor-pointer">
+                        <span>🔄</span> إعادة ضبط الجولة
+                    </button>
+                </div>
+
+                <!-- النص الذي يحتوي على الفراغات -->
+                <div id="blanks-sentence-box" class="text-lg sm:text-xl font-bold text-slate-800 leading-[2.4] bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200/70">
+                    ...
+                </div>
+
+                <!-- بنك الكلمات -->
+                <div>
+                    <div class="text-xs font-extrabold text-slate-500 mb-2.5 flex items-center gap-1.5">
+                        <span>🎯</span> اضغط على الكلمة لوضعها في الفراغ النشط:
+                    </div>
+                    <div id="blanks-word-bank" class="flex flex-wrap gap-2.5">
+                        <!-- الأزرار تُولّد هنا -->
+                    </div>
+                </div>
+
+                <!-- أزرار التحقق والانتقال -->
+                <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div id="blanks-feedback" class="text-sm font-extrabold"></div>
+                    <div class="flex items-center gap-2 mr-auto">
+                        <button onclick="checkBlanksAnswers()" id="blanks-check-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm px-6 py-3 rounded-2xl shadow-md transition active:scale-95 cursor-pointer">
+                            تحقق من الإجابات ✔️
+                        </button>
+                        <button onclick="nextBlanksRound()" id="blanks-next-btn" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm px-6 py-3 rounded-2xl shadow-md transition active:scale-95 cursor-pointer">
+                            الجولة التالية ⬅️
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- القسم الرابع: اختبار سريع (Quick Quiz)                     -->
+        <!-- ========================================================= -->
+        <section id="view-quiz" class="hidden space-y-6">
+            <div id="quiz-container" class="max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200">
+                <!-- شريط رأس الاختبار -->
+                <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 font-black flex items-center justify-center text-sm" id="quiz-q-num">
+                            1
+                        </span>
+                        <span class="text-sm font-bold text-slate-500">من ١٠ أسئلة</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-400">النتيجة الحالية:</span>
+                        <span id="quiz-live-score" class="bg-emerald-100 text-emerald-800 font-black text-sm px-3 py-1 rounded-xl">0 / 10</span>
+                    </div>
+                </div>
+
+                <!-- نص السؤال -->
+                <div class="py-6">
+                    <h3 id="quiz-question-text" class="text-xl sm:text-2xl font-black text-slate-800 leading-relaxed">
+                        ...
+                    </h3>
+                </div>
+
+                <!-- الخيارات -->
+                <div id="quiz-options-list" class="space-y-3">
+                    <!-- الخيارات تُولّد هنا -->
+                </div>
+
+                <!-- التفسير وزر التالي -->
+                <div id="quiz-explanation-box" class="hidden mt-6 p-4 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-950 text-sm font-semibold leading-relaxed">
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm px-6 py-3 rounded-2xl shadow-lg shadow-emerald-600/20 transition active:scale-95 cursor-pointer">
+                        السؤال التالي ⬅️
+                    </button>
+                </div>
+            </div>
+
+            <!-- شاشة النتيجة النهائية للاختبار -->
+            <div id="quiz-result-screen" class="hidden max-w-2xl mx-auto bg-white rounded-3xl p-8 shadow-xl border border-emerald-100 text-center space-y-5">
+                <div id="quiz-result-emoji" class="text-6xl">🏆</div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800">أنهيت الاختبار السريع!</h2>
+                <p id="quiz-result-message" class="text-slate-600 font-semibold text-base">...</p>
+                <div class="inline-block bg-gradient-to-l from-emerald-50 to-indigo-50 border border-emerald-200 px-8 py-4 rounded-3xl">
+                    <div class="text-xs font-bold text-slate-500 mb-1">علامتك النهائية</div>
+                    <div id="quiz-final-score" class="text-4xl font-black text-emerald-700">10 / 10</div>
+                </div>
+                <div class="pt-4">
+                    <button onclick="restartQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-7 py-3.5 rounded-2xl shadow-lg transition active:scale-95 cursor-pointer">
+                        🔄 إعادة الاختبار من جديد
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+        صُمم خصيصاً لتسهيل حفظ الفقرات المحددة من كتاب التاريخ اللبناني • بالتوفيق والنجاح 🌟
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- منطق التطبيق والبيانات الدقيقة المستخرجة من الكتاب (JavaScript)        -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. البيانات الدقيقة للنص المحدد (Highlighted) فقط كما ورد في الكتاب
+        const lessonSections = [
+            {
+                partTitle: "القسم الأول: أولاً - الانتداب",
+                partBadge: "أولاً - الانتداب",
+                color: "emerald",
+                cards: [
+                    {
+                        id: "sec-1-1",
+                        title: "١- مبدأ الانتداب وأهدافه",
+                        subtitle: "المبدأ والهدف الأساسي",
+                        items: [
+                            {
+                                label: "المبدأ:",
+                                html: `مبدأ الانتداب هو <span class="keyword-token">نظام جديد</span> في العلاقات الدولية، تمّ التوصّل اليه أثناء <span class="keyword-token">مؤتمر الصلح في باريس</span> وأقرّته <span class="keyword-token">عصبةُ الأمم</span>، ليكون <span class="keyword-token">حلاً وسطاً</span> بين <span class="keyword-token">التيّار الاميركي</span> الداعي الى <span class="keyword-token">حقّ تقرير المصير</span>، و<span class="keyword-token">التيّار الأوروبي</span> الداعي الى <span class="keyword-token">السيطرة والاستعمار</span>.`
+                            },
+                            {
+                                label: "الهدف:",
+                                html: `مساعدةُ الدول والشعوب التي كانت تخضع <span class="keyword-token">للامبراطوريات المهزومة</span> في <span class="keyword-token">الحرب العالمية الأولى</span>، كي تصبح قادرةً على <span class="keyword-token">حكم نفسِها بنفسِها</span>، و<span class="keyword-token">تُحضّرها للاستقلال</span>.`
+                            }
+                        ]
+                    },
+                    {
+                        id: "sec-1-2",
+                        title: "العناوين الرئيسية المحددة (للحفظ والتسلسل)",
+                        subtitle: "محطات أساسية",
+                        items: [
+                            {
+                                label: "٢-",
+                                html: `<span class="keyword-token">مؤتمر سان ريمو</span> وإقرار الانتداب`
+                            },
+                            {
+                                label: "٣-",
+                                html: `<span class="keyword-token">ردة فعل اللبنانيين</span> (<span class="keyword-token">الوفد الرابع</span>)`
+                            }
+                        ]
+                    },
+                    {
+                        id: "sec-1-3",
+                        title: "٤- صكّ الانتداب (أ- تعريفه)",
+                        subtitle: "الإطار القانوني للانتداب",
+                        items: [
+                            {
+                                label: "تعريفه:",
+                                html: `هو <span class="keyword-token">وثيقة دولية بمثابة قانون</span>، صدرت عن <span class="keyword-token">المجلس الأعلى لعصبة الأمم</span> (<span class="keyword-token">تموز ١٩٢٢</span>) لتنظيم عمل <span class="keyword-token">الانتداب الفرنسي</span> على <span class="keyword-token">لبنان وسوريا</span>.`
+                            }
+                        ]
+                    },
+                    {
+                        id: "sec-1-4",
+                        title: "٤- صكّ الانتداب (ب- مضمونه)",
+                        subtitle: "تضمّن الصك مقدّمةً، وعشرين مادة، أبرز بنودها المحددة:",
+                        items: [
+                            {
+                                label: "١.",
+                                html: `تضع الدولةُ المُنتَدَبَة خلال <span class="keyword-token">ثلاث سنوات</span> <span class="keyword-token">دستوراً</span> للبنان وسوريا.`
+                            },
+                            {
+                                label: "٢.",
+                                html: `تُبقي فرنسا <span class="keyword-token">جنودها</span> في لبنان وسوريا <span class="keyword-token">للدفاع عن البلدين</span>، وتعملُ على تنظيم <span class="keyword-token">قوى أمنٍ محلية</span>.`
+                            },
+                            {
+                                label: "٣.",
+                                html: `تتولّى فرنسا شؤونَ <span class="keyword-token">العلاقات الخارجية</span>.`
+                            },
+                            {
+                                label: "٤.",
+                                html: `تكون <span class="keyword-token">اللغةُ الفرنسية</span> لغةً رسمية الى جانب <span class="keyword-token">اللغة العربية</span>.`
+                            },
+                            {
+                                label: "٥.",
+                                html: `على الدولة المُنتَدَبَة <span class="keyword-token">الاهتمامُ بالآثار</span> و<span class="keyword-token">المحافظةُ عليها</span>.`
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                partTitle: "القسم الثاني: ثانياً - دولة لبنان الكبير",
+                partBadge: "ثانياً - دولة لبنان الكبير",
+                color: "indigo",
+                cards: [
+                    {
+                        id: "sec-2-1",
+                        title: "١- ظروف (أسباب) قيامها",
+                        subtitle: "العوامل الثلاثة لقيام دولة لبنان الكبير",
+                        items: [
+                            {
+                                label: "١.",
+                                html: `<span class="keyword-token">مطالبةُ اللبنانيين المستمرة</span> بالاستقلال التام وبقيام <span class="keyword-token">دولة خاصة بهم</span>.`
+                            },
+                            {
+                                label: "٢.",
+                                html: `رغبة فرنسا بتحقيق <span class="keyword-token">المطالب اللبنانية</span> التي حملتها <span class="keyword-token">الوفود الى باريس</span>.`
+                            },
+                            {
+                                label: "٣.",
+                                html: `إنهاءُ حكم <span class="keyword-token">الملك فيصل</span> في سوريا و<span class="keyword-token">تقسيمها الى دويلات</span> وإنشاءُ <span class="keyword-token">دولة لبنان الكبير</span>.`
+                            }
+                        ]
+                    },
+                    {
+                        id: "sec-2-2",
+                        title: "٢- كيفية قيامها",
+                        subtitle: "خلال شهر آب ١٩٢٠ أصدر الجنرال غورو عدة قرارات أهمها:",
+                        items: [
+                            {
+                                label: "القرار (٣ آب ١٩٢٠):",
+                                html: `الذي قضى <span class="keyword-token">بفصل الأقضية الأربعة</span> عن <span class="keyword-token">ولاية دمشق</span>.`
+                            },
+                            {
+                                label: "قرار آخر (٣١ آب ١٩٢٠):",
+                                html: `الذي قضى <span class="keyword-token">بضمّ أقسام ولاية بيروت</span> و<span class="keyword-token">الأقضية الأربعة</span> الى <span class="keyword-token">أراضي المتصرفية</span>.`
+                            }
+                        ]
+                    },
+                    {
+                        id: "sec-2-3",
+                        title: "٣- إعلانها",
+                        subtitle: "الاحتفال التاريخي في بيروت",
+                        items: [
+                            {
+                                label: "الإعلان:",
+                                html: `في <span class="keyword-token">الأول من أيلول ١٩٢٠</span> أقام الفرنسيون احتفالاً شعبيّاً ورسميّاً في <span class="keyword-token">قصر الصنوبر</span> في بيروت ألقى خلاله <span class="keyword-token">الجنرال غورو</span> خطاباً شدّد فيه على <span class="keyword-token">العلاقة بين لبنان وفرنسا</span> وأعلن <span class="keyword-token">قيام دولة لبنان الكبير</span>.`
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // 2. بيانات البطاقات التفاعلية (12 بطاقة شاملة)
+        const flashcardsData = [
+            {
+                id: 1,
+                category: "أولاً - الانتداب",
+                question: "ما هو تعريف مبدأ الانتداب؟",
+                answer: "هو نظام جديد في العلاقات الدولية، تمّ التوصّل اليه أثناء مؤتمر الصلح في باريس وأقرّته عصبةُ الأمم، ليكون حلاً وسطاً بين التيّار الاميركي الداعي الى حقّ تقرير المصير، والتيّار الأوروبي الداعي الى السيطرة والاستعمار."
+            },
+            {
+                id: 2,
+                category: "أولاً - الانتداب",
+                question: "ما هو الهدف من نظام الانتداب؟",
+                answer: "مساعدةُ الدول والشعوب التي كانت تخضع للامبراطوريات المهزومة في الحرب العالمية الأولى، كي تصبح قادرةً على حكم نفسِها بنفسِها، وتُحضّرها للاستقلال."
+            },
+            {
+                id: 3,
+                category: "أولاً - الانتداب",
+                question: "ما هما العنوانان الرئيسيان المحددان بعد (مبدأ الانتداب وأهدافه)؟",
+                answer: "٢- مؤتمر سان ريمو وإقرار الانتداب\n٣- ردة فعل اللبنانيين (الوفد الرابع)"
+            },
+            {
+                id: 4,
+                category: "أولاً - الانتداب",
+                question: "عرّف صكّ الانتداب ومتى صدر؟",
+                answer: "هو وثيقة دولية بمثابة قانون، صدرت عن المجلس الأعلى لعصبة الأمم (تموز ١٩٢٢) لتنظيم عمل الانتداب الفرنسي على لبنان وسوريا."
+            },
+            {
+                id: 5,
+                category: "مضمون صكّ الانتداب",
+                question: "ممَّ تضمّن صكّ الانتداب؟ وما هو البند الأول المحدد فيه؟",
+                answer: "تضمّن الصك مقدّمةً، وعشرين مادة.\nالبند ١: تضع الدولةُ المُنتَدَبَة خلال ثلاث سنوات دستوراً للبنان وسوريا."
+            },
+            {
+                id: 6,
+                category: "مضمون صكّ الانتداب",
+                question: "اذكر البنود الأربعة المتبقية المحددة في مضمون صكّ الانتداب:",
+                answer: "• تُبقي فرنسا جنودها في لبنان وسوريا للدفاع عن البلدين، وتعملُ على تنظيم قوى أمنٍ محلية.\n• تتولّى فرنسا شؤونَ العلاقات الخارجية.\n• تكون اللغةُ الفرنسية لغةً رسمية الى جانب اللغة العربية.\n• على الدولة المُنتَدَبَة الاهتمامُ بالآثار والمحافظةُ عليها."
+            },
+            {
+                id: 7,
+                category: "دولة لبنان الكبير",
+                question: "عدّد ظروف (أسباب) قيام دولة لبنان الكبير الثلاثة:",
+                answer: "١. مطالبةُ اللبنانيين المستمرة بالاستقلال التام وبقيام دولة خاصة بهم.\n٢. رغبة فرنسا بتحقيق المطالب اللبنانية التي حملتها الوفود الى باريس.\n٣. إنهاءُ حكم الملك فيصل في سوريا وتقسيمها الى دويلات وإنشاءُ دولة لبنان الكبير."
+            },
+            {
+                id: 8,
+                category: "دولة لبنان الكبير",
+                question: "ماذا قضى قرار الجنرال غورو الصادر في (٣ آب ١٩٢٠)؟",
+                answer: "قضى بفصل الأقضية الأربعة عن ولاية دمشق."
+            },
+            {
+                id: 9,
+                category: "دولة لبنان الكبير",
+                question: "ماذا قضى القرار الآخر الصادر في (٣١ آب ١٩٢٠)؟",
+                answer: "قضى بضمّ أقسام ولاية بيروت والأقضية الأربعة الى أراضي المتصرفية."
+            },
+            {
+                id: 10,
+                category: "دولة لبنان الكبير",
+                question: "متى وأين أُعلنت دولة لبنان الكبير؟ ومن أعلنها؟",
+                answer: "في الأول من أيلول ١٩٢٠ في قصر الصنوبر في بيروت، وأعلنها الجنرال غورو خلال احتفال شعبي ورسمي."
+            },
+            {
+                id: 11,
+                category: "تواريخ هامة للمراجعة",
+                question: "ماذا حصل في هذه التواريخ الثلاثة: (تموز ١٩٢٢) - (٣ آب ١٩٢٠) - (٣١ آب ١٩٢٠)؟",
+                answer: "• تموز ١٩٢٢: صدور صكّ الانتداب عن المجلس الأعلى لعصبة الأمم.\n• ٣ آب ١٩٢٠: فصل الأقضية الأربعة عن ولاية دمشق.\n• ٣١ آب ١٩٢٠: ضمّ أقسام ولاية بيروت والأقضية الأربعة الى أراضي المتصرفية."
+            },
+            {
+                id: 12,
+                category: "إعلان لبنان الكبير",
+                question: "صف بإيجاز ما جرى في الأول من أيلول ١٩٢٠ في قصر الصنوبر:",
+                answer: "أقام الفرنسيون احتفالاً شعبيّاً ورسميّاً في قصر الصنوبر في بيروت ألقى خلاله الجنرال غورو خطاباً شدّد فيه على العلاقة بين لبنان وفرنسا وأعلن قيام دولة لبنان الكبير."
+            }
+        ];
+
+        // 3. بيانات تمرين أكمل الفراغ (5 جولات متدرجة من النص الحرفي)
+        const blanksRounds = [
+            {
+                topic: "مبدأ الانتداب وأهدافه",
+                segments: [
+                    "مبدأ الانتداب هو نظام جديد في العلاقات الدولية، تمّ التوصّل اليه أثناء ",
+                    { blank: "مؤتمر الصلح في باريس" },
+                    " وأقرّته ",
+                    { blank: "عصبةُ الأمم" },
+                    "، ليكون حلاً وسطاً بين التيّار الاميركي الداعي الى ",
+                    { blank: "حقّ تقرير المصير" },
+                    "، والتيّار الأوروبي الداعي الى ",
+                    { blank: "السيطرة والاستعمار" },
+                    "."
+                ],
+                distractors: ["مؤتمر سان ريمو", "قصر الصنوبر"]
+            },
+            {
+                topic: "هدف الانتداب وصكّ الانتداب",
+                segments: [
+                    "هدف الانتداب مساعدةُ الدول والشعوب التي كانت تخضع للامبراطوريات المهزومة في ",
+                    { blank: "الحرب العالمية الأولى" },
+                    "، كي تصبح قادرةً على حكم نفسِها بنفسِها، وتُحضّرها ",
+                    { blank: "للاستقلال" },
+                    ". أمّا صكّ الانتداب فهو وثيقة دولية بمثابة قانون، صدرت عن المجلس الأعلى لعصبة الأمم في ",
+                    { blank: "تموز ١٩٢٢" },
+                    "."
+                ],
+                distractors: ["أيلول ١٩٢٠", "الحرب العالمية الثانية"]
+            },
+            {
+                topic: "مضمون صكّ الانتداب",
+                segments: [
+                    "تضمّن الصك مقدّمةً، و",
+                    { blank: "عشرين مادة" },
+                    ": تضع الدولةُ المُنتَدَبَة خلال ",
+                    { blank: "ثلاث سنوات" },
+                    " دستوراً للبنان وسوريا، وتُبقي فرنسا جنودها للدفاع عن البلدين، وتعملُ على تنظيم ",
+                    { blank: "قوى أمنٍ محلية" },
+                    "، وتكون اللغةُ ",
+                    { blank: "الفرنسية" },
+                    " لغةً رسمية الى جانب اللغة العربية."
+                ],
+                distractors: ["خمس سنوات", "عشر مواد"]
+            },
+            {
+                topic: "ظروف (أسباب) قيام دولة لبنان الكبير",
+                segments: [
+                    "من أسباب قيام دولة لبنان الكبير: مطالبةُ اللبنانيين المستمرة ",
+                    { blank: "بالاستقلال التام" },
+                    " وبقيام دولة خاصة بهم، ورغبة فرنسا بتحقيق المطالب اللبنانية التي حملتها ",
+                    { blank: "الوفود الى باريس" },
+                    "، وإنهاءُ حكم ",
+                    { blank: "الملك فيصل" },
+                    " في سوريا وتقسيمها الى دويلات."
+                ],
+                distractors: ["الجنرال غورو", "المتصرفية"]
+            },
+            {
+                topic: "كيفية قيام دولة لبنان الكبير وإعلانها",
+                segments: [
+                    "في ",
+                    { blank: "٣ آب ١٩٢٠" },
+                    " صدر قرار بفصل الأقضية الأربعة عن ",
+                    { blank: "ولاية دمشق" },
+                    "، وفي ",
+                    { blank: "٣١ آب ١٩٢٠" },
+                    " تمّ ضمّ أقسام ولاية بيروت والأقضية الأربعة الى أراضي المتصرفية. وفي الأول من أيلول ١٩٢٠ أعلن ",
+                    { blank: "الجنرال غورو" },
+                    " قيام دولة لبنان الكبير في ",
+                    { blank: "قصر الصنوبر" },
+                    " في بيروت."
+                ],
+                distractors: ["تموز ١٩٢٢", "ساحة الشهداء"]
+            }
+        ];
+
+        // 4. بيانات الاختبار السريع (10 أسئلة شاملة)
+        const quizQuestions = [
+            {
+                q: "أين تمّ التوصّل إلى مبدأ الانتداب كنظام جديد في العلاقات الدولية؟",
+                options: [
+                    "في قصر الصنوبر في بيروت",
+                    "أثناء مؤتمر الصلح في باريس",
+                    "في مدينة سان ريمو الإيطالية",
+                    "في مقر عصبة الأمم في جنيف"
+                ],
+                correct: 1,
+                explanation: "تمّ التوصّل إلى مبدأ الانتداب أثناء مؤتمر الصلح في باريس وأقرّته عصبةُ الأمم."
+            },
+            {
+                q: "جاء مبدأ الانتداب حلاً وسطاً بين تيارين هما:",
+                options: [
+                    "التيّار الفرنسي والتيّار البريطاني",
+                    "التيّار اللبناني والتيّار السوري",
+                    "التيّار الاميركي الداعي الى حقّ تقرير المصير، والتيّار الأوروبي الداعي الى السيطرة والاستعمار",
+                    "التيّار العثماني والتيّار الأوروبي"
+                ],
+                correct: 2,
+                explanation: "كان حلاً وسطاً بين التيّار الاميركي الداعي الى حقّ تقرير المصير، والتيّار الأوروبي الداعي الى السيطرة والاستعمار."
+            },
+            {
+                q: "ما هو الهدف من نظام الانتداب كما ورد في النص المحدد؟",
+                options: [
+                    "ضمّ الدول المهزومة إلى المستعمرات الأوروبية بشكل دائم",
+                    "مساعدة الدول والشعوب التي كانت تخضع للامبراطوريات المهزومة كي تصبح قادرة على حكم نفسها بنفسها وتُحضّرها للاستقلال",
+                    "إلغاء اللغات المحلية في الشرق",
+                    "تأسيس جيش أوروبي مشترك"
+                ],
+                correct: 1,
+                explanation: "الهدف هو مساعدةُ الدول والشعوب التي كانت تخضع للامبراطوريات المهزومة في الحرب العالمية الأولى، كي تصبح قادرةً على حكم نفسِها بنفسِها، وتُحضّرها للاستقلال."
+            },
+            {
+                q: "متى صدر صكّ الانتداب عن المجلس الأعلى لعصبة الأمم؟",
+                options: [
+                    "أيلول ١٩٢٠",
+                    "آب ١٩٢٠",
+                    "تموز ١٩٢٢",
+                    "نيسان ١٩٢٠"
+                ],
+                correct: 2,
+                explanation: "صدر صكّ الانتداب عن المجلس الأعلى لعصبة الأمم في (تموز ١٩٢٢) لتنظيم عمل الانتداب الفرنسي على لبنان وسوريا."
+            },
+            {
+                q: "كم عدد مواد صكّ الانتداب؟ وخلال كم سنة تضع الدولة المنتدبة دستوراً للبنان وسوريا؟",
+                options: [
+                    "عشر مواد - خلال سنتين",
+                    "عشرون مادة - خلال ثلاث سنوات",
+                    "خمس عشرة مادة - خلال أربع سنوات",
+                    "عشرون مادة - خلال خمس سنوات"
+                ],
+                correct: 1,
+                explanation: "تضمّن الصك مقدّمةً وعشرين مادة، ونصّ على أن تضع الدولةُ المُنتَدَبَة خلال ثلاث سنوات دستوراً للبنان وسوريا."
+            },
+            {
+                q: "أيّ من البنود التالية ورد في مضمون صكّ الانتداب المحدد؟",
+                options: [
+                    "تكون اللغة الفرنسية اللغة الرسمية الوحيدة",
+                    "تُبقي فرنسا جنودها في لبنان وسوريا للدفاع عن البلدين وتعمل على تنظيم قوى أمن محلية",
+                    "تتولى الحكومة المحلية شؤون العلاقات الخارجية مباشرة",
+                    "إغلاق المواقع الأثرية أمام الزوار"
+                ],
+                correct: 1,
+                explanation: "من أبرز بنود صك الانتداب: تُبقي فرنسا جنودها في لبنان وسوريا للدفاع عن البلدين، وتعملُ على تنظيم قوى أمنٍ محلية."
+            },
+            {
+                q: "أيّ من التالي يُعدّ من ظروف (أسباب) قيام دولة لبنان الكبير؟",
+                options: [
+                    "إنهاءُ حكم الملك فيصل في سوريا وتقسيمها الى دويلات وإنشاءُ دولة لبنان الكبير",
+                    "انتصار الإمبراطورية العثمانية في الحرب",
+                    "توقيع اتفاقية سان ريمو مع بريطانيا",
+                    "تراجع اللبنانيين عن فكرة الاستقلال"
+                ],
+                correct: 0,
+                explanation: "من أسباب قيامها: مطالبة اللبنانيين المستمرة بالاستقلال، رغبة فرنسا بتحقيق المطالب اللبنانية، وإنهاء حكم الملك فيصل في سوريا وتقسيمها إلى دويلات."
+            },
+            {
+                q: "ماذا قضى قرار الجنرال غورو الصادر بتاريخ (٣ آب ١٩٢٠)؟",
+                options: [
+                    "إعلان دولة لبنان الكبير في قصر الصنوبر",
+                    "فصل الأقضية الأربعة عن ولاية دمشق",
+                    "ضمّ أقسام ولاية بيروت إلى المتصرفية",
+                    "إصدار دستور لبنان الكبير"
+                ],
+                correct: 1,
+                explanation: "القرار الصادر في (٣ آب ١٩٢٠) قضى بفصل الأقضية الأربعة عن ولاية دمشق."
+            },
+            {
+                q: "متى صدر القرار الذي قضى بضمّ أقسام ولاية بيروت والأقضية الأربعة الى أراضي المتصرفية؟",
+                options: [
+                    "٣ آب ١٩٢٠",
+                    "٣١ آب ١٩٢٠",
+                    "١ أيلول ١٩٢٠",
+                    "تموز ١٩٢٢"
+                ],
+                correct: 1,
+                explanation: "صدر القرار الآخر في (٣١ آب ١٩٢٠) وقضى بضمّ أقسام ولاية بيروت والأقضية الأربعة الى أراضي المتصرفية."
+            },
+            {
+                q: "أين أُعلن قيام دولة لبنان الكبير في الأول من أيلول ١٩٢٠؟",
+                options: [
+                    "في ساحة النجمة",
+                    "في قصر بيت الدين",
+                    "في قصر الصنوبر في بيروت",
+                    "في السراي الكبير"
+                ],
+                correct: 2,
+                explanation: "في الأول من أيلول ١٩٢٠ أقام الفرنسيون احتفالاً شعبيّاً ورسميّاً في قصر الصنوبر في بيروت وأعلن الجنرال غورو قيام دولة لبنان الكبير."
+            }
+        ];
+
+        // =====================================================================
+        // إدارة الحالة العامة للتطبيق (State Management)
+        // =====================================================================
+        const state = {
+            xp: 0,
+            completedSections: new Set(),
+            hideKeywordsMode: false,
+            // البطاقات التفاعلية
+            fcIndex: 0,
+            fcList: [...flashcardsData],
+            masteredCards: new Set(),
+            reviewCards: new Set(),
+            // أكمل الفراغ
+            blankRoundIndex: 0,
+            activeBlankSlot: 0,
+            userBlankAnswers: [],
+            blankBankUsed: [],
+            // الاختبار
+            quizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false
+        };
+
+        const TOTAL_SECTIONS = lessonSections.reduce((acc, p) => acc + p.cards.length, 0);
+
+        // دالة إضافة نقاط XP مع تأثير بصري
+        function addXP(amount, reasonText) {
+            state.xp += amount;
+            document.getElementById('xp-display').textContent = `${state.xp} XP`;
+
+            const anchor = document.getElementById('xp-animation-anchor');
+            const floater = document.createElement('div');
+            floater.className = 'xp-float text-amber-300 font-black text-sm whitespace-nowrap drop-shadow';
+            floater.textContent = `+${amount} XP`;
+            anchor.appendChild(floater);
+            setTimeout(() => floater.remove(), 950);
+
+            if (reasonText) {
+                showToast(reasonText, 'success');
+            }
+        }
+
+        // دالة إشعارات عائمة أنيقة (Toast)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-800 text-white border-emerald-500',
+                warning: 'bg-amber-800 text-white border-amber-500',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+            toast.className = `${colors[type] || colors.info} border-r-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // تحديث شريط التقدم العام
+        function updateOverallProgress() {
+            const pct = Math.round((state.completedSections.size / TOTAL_SECTIONS) * 100);
+            document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+            document.getElementById('overall-progress-text').textContent = `${pct}%`;
+        }
+
+        // التنقل بين التبويبات الأربعة
+        function switchTab(tabName) {
+            const views = ['smart', 'flashcards', 'blanks', 'quiz'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-btn-${v}`);
+                btn.className = 'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.className = 'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm transition-all cursor-pointer bg-emerald-600 text-white shadow-md shadow-emerald-600/20';
+        }
+
+        // =====================================================================
+        // 1. منطق قسم الحفظ الذكي (Smart Reveal)
+        // =====================================================================
+        function renderSmartSections() {
+            const container = document.getElementById('smart-sections-container');
+            container.innerHTML = '';
+
+            lessonSections.forEach(part => {
+                const partWrapper = document.createElement('div');
+                partWrapper.className = 'space-y-4';
+
+                const headerBadgeColor = part.color === 'emerald'
+                    ? 'from-emerald-700 to-emerald-900 border-emerald-500/30'
+                    : 'from-indigo-700 to-indigo-950 border-indigo-500/30';
+
+                partWrapper.innerHTML = `
+                    <div class="bg-gradient-to-l ${headerBadgeColor} text-white px-5 py-3.5 rounded-2xl shadow-md border flex items-center justify-between">
+                        <h3 class="text-lg sm:text-xl font-black tracking-wide">${part.partTitle}</h3>
+                        <span class="text-xs bg-white/15 px-3 py-1 rounded-full font-bold">${part.cards.length} فقرات</span>
+                    </div>
+                `;
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 gap-4';
+
+                part.cards.forEach(card => {
+                    const isDone = state.completedSections.has(card.id);
+                    const cardEl = document.createElement('div');
+                    cardEl.id = `card-${card.id}`;
+                    cardEl.className = `bg-white rounded-3xl p-5 sm:p-6 border-2 transition-all duration-300 shadow-sm ${
+                        isDone ? 'border-emerald-400 bg-emerald-50/20' : 'border-slate-200/80 hover:border-slate-300'
+                    }`;
+
+                    const itemsHTML = card.items.map(item => `
+                        <div class="flex items-start gap-2.5 bg-slate-50/90 p-3.5 sm:p-4 rounded-2xl border border-slate-100">
+                            <span class="font-black text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-lg text-sm shrink-0 mt-0.5">
+                                ${item.label}
+                            </span>
+                            <p class="text-slate-800 font-semibold text-base sm:text-lg leading-loose">
+                                ${item.html}
+                            </p>
+                        </div>
+                    `).join('');
+
+                    cardEl.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                            <div>
+                                <h4 class="text-lg font-black text-slate-800">${card.title}</h4>
+                                <p class="text-xs font-bold text-slate-400 mt-0.5">${card.subtitle}</p>
+                            </div>
+                            <label class="flex items-center gap-2 cursor-pointer select-none bg-slate-100 hover:bg-emerald-100/70 px-3.5 py-2 rounded-xl transition">
+                                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleSectionComplete('${card.id}', this.checked)" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+                                <span class="text-xs sm:text-sm font-extrabold ${isDone ? 'text-emerald-700' : 'text-slate-600'}">
+                                    تم حفظ هذا القسم ✅
+                                </span>
+                            </label>
+                        </div>
+                        <div class="space-y-3">
+                            ${itemsHTML}
+                        </div>
+                    `;
+
+                    grid.appendChild(cardEl);
+                });
+
+                partWrapper.appendChild(grid);
+                container.appendChild(partWrapper);
+            });
+
+            // تفعيل النقر على الكلمات المخفية لكشفها
+            document.querySelectorAll('.keyword-token').forEach(token => {
+                token.addEventListener('click', function () {
+                    if (state.hideKeywordsMode && !this.classList.contains('revealed')) {
+                        this.classList.add('revealed');
+                    }
+                });
+            });
+        }
+
+        function toggleHideKeywords() {
+            state.hideKeywordsMode = !state.hideKeywordsMode;
+            const container = document.getElementById('smart-sections-container');
+            const btn = document.getElementById('toggle-hide-btn');
+            const text = document.getElementById('toggle-hide-text');
+            const icon = document.getElementById('toggle-hide-icon');
+            const revealTempBtn = document.getElementById('reveal-all-temp-btn');
+
+            if (state.hideKeywordsMode) {
+                container.classList.add('hide-mode');
+                document.querySelectorAll('.keyword-token').forEach(t => t.classList.remove('revealed'));
+                btn.classList.replace('bg-indigo-600', 'bg-amber-600');
+                btn.classList.replace('hover:bg-indigo-700', 'hover:bg-amber-700');
+                icon.textContent = '👁️';
+                text.textContent = 'إظهار جميع الكلمات';
+                revealTempBtn.classList.remove('hidden');
+                showToast('تم إخفاء الكلمات المفتاحية! اضغط على أي مستطيل رمادي لكشفه.', 'info');
+            } else {
+                container.classList.remove('hide-mode');
+                document.querySelectorAll('.keyword-token').forEach(t => t.classList.remove('revealed'));
+                btn.classList.replace('bg-amber-600', 'bg-indigo-600');
+                btn.classList.replace('hover:bg-amber-700', 'hover:bg-indigo-700');
+                icon.textContent = '🙈';
+                text.textContent = 'إخفاء الكلمات المفتاحية للتسميع';
+                revealTempBtn.classList.add('hidden');
+            }
+        }
+
+        function revealAllCurrent() {
+            document.querySelectorAll('.keyword-token').forEach(t => t.classList.add('revealed'));
+        }
+
+        function toggleSectionComplete(sectionId, checked) {
+            const cardEl = document.getElementById(`card-${sectionId}`);
+            if (checked) {
+                if (!state.completedSections.has(sectionId)) {
+                    state.completedSections.add(sectionId);
+                    addXP(15, 'ممتاز! أتممت حفظ قسم جديد (+15 XP)');
+                }
+                cardEl.classList.add('border-emerald-400', 'bg-emerald-50/20');
+                cardEl.classList.remove('border-slate-200/80');
+            } else {
+                state.completedSections.delete(sectionId);
+                cardEl.classList.remove('border-emerald-400', 'bg-emerald-50/20');
+                cardEl.classList.add('border-slate-200/80');
+            }
+            updateOverallProgress();
+        }
+
+        // =====================================================================
+        // 2. منطق البطاقات التفاعلية (Flashcards)
+        // =====================================================================
+        function renderFlashcard() {
+            const card = state.fcList[state.fcIndex];
+            const inner = document.getElementById('flashcard-inner');
+            inner.classList.remove('is-flipped');
+
+            document.getElementById('fc-counter').textContent = `البطاقة ${state.fcIndex + 1} من ${state.fcList.length}`;
+            document.getElementById('fc-category').textContent = card.category;
+            document.getElementById('fc-question').textContent = card.question;
+            document.getElementById('fc-answer').innerHTML = card.answer.replace(/\n/g, '<br>');
+
+            const badge = document.getElementById('fc-status-badge');
+            if (state.masteredCards.has(card.id)) {
+                badge.innerHTML = '<span class="text-emerald-600 font-extrabold">محفوظة ✅</span>';
+            } else if (state.reviewCards.has(card.id)) {
+                badge.innerHTML = '<span class="text-amber-600 font-extrabold">قيد المراجعة 🔁</span>';
+            } else {
+                badge.textContent = 'اضغط لقلب البطاقة 🔄';
+            }
+        }
+
+        function flipFlashcard() {
+            document.getElementById('flashcard-inner').classList.toggle('is-flipped');
+        }
+
+        function nextFlashcard() {
+            state.fcIndex = (state.fcIndex + 1) % state.fcList.length;
+            renderFlashcard();
+        }
+
+        function prevFlashcard() {
+            state.fcIndex = (state.fcIndex - 1 + state.fcList.length) % state.fcList.length;
+            renderFlashcard();
+        }
+
+        function markFlashcardMastered() {
+            const card = state.fcList[state.fcIndex];
+            state.reviewCards.delete(card.id);
+            if (!state.masteredCards.has(card.id)) {
+                state.masteredCards.add(card.id);
+                addXP(10, 'أحسنت! بطاقة محفوظة (+10 XP)');
+            } else {
+                showToast('هذه البطاقة محفوظة مسبقاً 🌟', 'success');
+            }
+            nextFlashcard();
+        }
+
+        function markFlashcardReview() {
+            const card = state.fcList[state.fcIndex];
+            state.masteredCards.delete(card.id);
+            state.reviewCards.add(card.id);
+            showToast('تمت إضافتها للمراجعة السريعة 🔁', 'warning');
+            nextFlashcard();
+        }
+
+        function resetFlashcardsFilter() {
+            if (state.reviewCards.size > 0 && state.fcList.length === flashcardsData.length) {
+                state.fcList = flashcardsData.filter(c => state.reviewCards.has(c.id));
+                state.fcIndex = 0;
+                document.getElementById('fc-filter-btn').textContent = 'عرض كل البطاقات';
+                showToast(`عرض البطاقات التي تحتاج مراجعة (${state.fcList.length})`, 'info');
+            } else {
+                state.fcList = [...flashcardsData];
+                state.fcIndex = 0;
+                document.getElementById('fc-filter-btn').textContent = 'بطاقات المراجعة فقط';
+            }
+            renderFlashcard();
+        }
+
+        // =====================================================================
+        // 3. منطق تمرين أكمل الفراغ (Fill-in-the-Blanks)
+        // =====================================================================
+        function initBlanksRound() {
+            const round = blanksRounds[state.blankRoundIndex];
+            const blanks = round.segments.filter(s => typeof s === 'object');
+
+            state.userBlankAnswers = new Array(blanks.length).fill(null);
+            state.activeBlankSlot = 0;
+
+            // تجهيز بنك الكلمات وخلطها عشوائياً
+            const words = [...blanks.map(b => b.blank), ...round.distractors];
+            for (let i = words.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [words[i], words[j]] = [words[j], words[i]];
+            }
+            state.currentWordBank = words;
+            state.blankBankUsed = new Array(words.length).fill(false);
+
+            document.getElementById('blanks-round-badge').textContent = `الجولة ${state.blankRoundIndex + 1} من ${blanksRounds.length}`;
+            document.getElementById('blanks-topic').textContent = round.topic;
+            document.getElementById('blanks-feedback').textContent = '';
+            document.getElementById('blanks-check-btn').classList.remove('hidden');
+            document.getElementById('blanks-next-btn').classList.add('hidden');
+
+            renderBlanksUI();
+        }
+
+        function renderBlanksUI() {
+            const round = blanksRounds[state.blankRoundIndex];
+            const sentenceBox = document.getElementById('blanks-sentence-box');
+            let blankCounter = 0;
+
+            sentenceBox.innerHTML = round.segments.map(seg => {
+                if (typeof seg === 'string') {
+                    return `<span>${seg}</span>`;
+                } else {
+                    const idx = blankCounter++;
+                    const filledObj = state.userBlankAnswers[idx];
+                    const isActive = state.activeBlankSlot === idx;
+
+                    let slotClasses = 'inline-flex items-center justify-center min-w-[125px] px-3 py-0.5 mx-1 rounded-xl border-2 font-extrabold transition-all cursor-pointer align-middle ';
+                    if (filledObj) {
+                        slotClasses += 'bg-indigo-100 border-indigo-400 text-indigo-900';
+                    } else if (isActive) {
+                        slotClasses += 'bg-amber-50 border-amber-400 text-amber-700 animate-pulse';
+                    } else {
+                        slotClasses += 'bg-white border-dashed border-slate-300 text-slate-400';
+                    }
+
+                    return `<button type="button" id="blank-slot-${idx}" onclick="selectBlankSlot(${idx})" class="${slotClasses}">
+                        ${filledObj ? filledObj.word : `(${idx + 1}) اختر...`}
+                    </button>`;
+                }
+            }).join('');
+
+            // رسم بنك الكلمات
+            const bankBox = document.getElementById('blanks-word-bank');
+            bankBox.innerHTML = state.currentWordBank.map((word, wIdx) => {
+                const used = state.blankBankUsed[wIdx];
+                return `<button type="button" ${used ? 'disabled' : ''} onclick="pickWordFromBank(${wIdx})" class="px-4 py-2.5 rounded-2xl font-extrabold text-sm transition-all ${
+                    used
+                        ? 'bg-slate-100 text-slate-300 cursor-not-allowed line-through'
+                        : 'bg-emerald-50 hover:bg-emerald-600 text-emerald-900 hover:text-white border border-emerald-200 shadow-sm active:scale-95 cursor-pointer'
+                }">
+                    ${word}
+                </button>`;
+            }).join('');
+        }
+
+        function selectBlankSlot(slotIdx) {
+            // إذا كان الفراغ ممتلئاً، نفرغه ونعيد الكلمة إلى البنك
+            if (state.userBlankAnswers[slotIdx]) {
+                const bankIdx = state.userBlankAnswers[slotIdx].bankIdx;
+                state.blankBankUsed[bankIdx] = false;
+                state.userBlankAnswers[slotIdx] = null;
+            }
+            state.activeBlankSlot = slotIdx;
+            renderBlanksUI();
+        }
+
+        function pickWordFromBank(bankIdx) {
+            if (state.blankBankUsed[bankIdx]) return;
+
+            // البحث عن الفراغ النشط أو أول فراغ فارغ
+            let targetSlot = state.activeBlankSlot;
+            if (state.userBlankAnswers[targetSlot] !== null) {
+                const firstEmpty = state.userBlankAnswers.findIndex(a => a === null);
+                if (firstEmpty !== -1) {
+                    targetSlot = firstEmpty;
+                } else {
+                    // استبدال الكلمة في الفراغ النشط
+                    const oldBankIdx = state.userBlankAnswers[targetSlot].bankIdx;
+                    state.blankBankUsed[oldBankIdx] = false;
+                }
+            }
+
+            state.userBlankAnswers[targetSlot] = {
+                word: state.currentWordBank[bankIdx],
+                bankIdx: bankIdx
+            };
+            state.blankBankUsed[bankIdx] = true;
+
+            // الانتقال تلقائياً للفراغ الفارغ التالي
+            const nextEmpty = state.userBlankAnswers.findIndex(a => a === null);
+            if (nextEmpty !== -1) {
+                state.activeBlankSlot = nextEmpty;
+            }
+
+            renderBlanksUI();
+        }
+
+        function resetCurrentBlankRound() {
+            initBlanksRound();
+        }
+
+        function checkBlanksAnswers() {
+            if (state.userBlankAnswers.some(a => a === null)) {
+                showToast('يرجى ملء جميع الفراغات أولاً قبل التحقق!', 'warning');
+                return;
+            }
+
+            const round = blanksRounds[state.blankRoundIndex];
+            const correctBlanks = round.segments.filter(s => typeof s === 'object').map(b => b.blank);
+            let allCorrect = true;
+
+            correctBlanks.forEach((correctWord, idx) => {
+                const slotBtn = document.getElementById(`blank-slot-${idx}`);
+                const userWord = state.userBlankAnswers[idx].word;
+                if (userWord === correctWord) {
+                    slotBtn.className = 'inline-flex items-center justify-center min-w-[125px] px-3 py-0.5 mx-1 rounded-xl border-2 font-extrabold bg-emerald-100 border-emerald-500 text-emerald-900 align-middle';
+                } else {
+                    allCorrect = false;
+                    slotBtn.className = 'inline-flex items-center justify-center min-w-[125px] px-3 py-0.5 mx-1 rounded-xl border-2 font-extrabold bg-rose-100 border-rose-500 text-rose-900 align-middle';
+                }
+            });
+
+            const feedback = document.getElementById('blanks-feedback');
+            if (allCorrect) {
+                feedback.innerHTML = '<span class="text-emerald-700">🎉 رائع! جميع الفراغات صحيحة ١٠٠٪</span>';
+                addXP(20, 'إجابة كاملة صحيحة! (+20 XP)');
+                document.getElementById('blanks-check-btn').classList.add('hidden');
+                document.getElementById('blanks-next-btn').classList.remove('hidden');
+            } else {
+                feedback.innerHTML = '<span class="text-rose-600">❌ هناك خطأ في المربعات الحمراء، اضغط عليها لتصحيحها!</span>';
+            }
+        }
+
+        function nextBlanksRound() {
+            state.blankRoundIndex = (state.blankRoundIndex + 1) % blanksRounds.length;
+            initBlanksRound();
+        }
+
+        // =====================================================================
+        // 4. منطق الاختبار السريع (Quick Quiz)
+        // =====================================================================
+        function renderQuizQuestion() {
+            const qData = quizQuestions[state.quizIndex];
+            state.quizAnswered = false;
+
+            document.getElementById('quiz-q-num').textContent = state.quizIndex + 1;
+            document.getElementById('quiz-live-score').textContent = `${state.quizScore} / 10`;
+            document.getElementById('quiz-question-text').textContent = qData.q;
+            document.getElementById('quiz-explanation-box').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optionsList = document.getElementById('quiz-options-list');
+            optionsList.innerHTML = qData.options.map((opt, idx) => `
+                <button type="button" id="quiz-opt-${idx}" onclick="selectQuizOption(${idx})" class="w-full text-right p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 font-bold text-slate-800 text-base transition-all flex items-center gap-3 cursor-pointer">
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-black text-sm flex items-center justify-center shrink-0">
+                        ${['أ', 'ب', 'ج', 'د'][idx]}
+                    </span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuizOption(selectedIdx) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            const qData = quizQuestions[state.quizIndex];
+            const isCorrect = selectedIdx === qData.correct;
+
+            qData.options.forEach((_, idx) => {
+                const btn = document.getElementById(`quiz-opt-${idx}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/50');
+
+                if (idx === qData.correct) {
+                    btn.className = 'w-full text-right p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-extrabold text-emerald-950 text-base flex items-center gap-3';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full text-right p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 font-extrabold text-rose-950 text-base flex items-center gap-3';
+                } else {
+                    btn.className = 'w-full text-right p-4 rounded-2xl border-2 border-slate-100 bg-slate-50/60 text-slate-400 font-semibold text-base flex items-center gap-3';
+                }
+            });
+
+            if (isCorrect) {
+                state.quizScore++;
+                document.getElementById('quiz-live-score').textContent = `${state.quizScore} / 10`;
+                addXP(10, 'إجابة صحيحة! (+10 XP)');
+            }
+
+            const expBox = document.getElementById('quiz-explanation-box');
+            expBox.innerHTML = `<span class="font-black text-indigo-700">💡 التوضيح:</span> ${qData.explanation}`;
+            expBox.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = state.quizIndex === quizQuestions.length - 1 ? 'عرض النتيجة النهائية 🏆' : 'السؤال التالي ⬅️';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            if (state.quizIndex < quizQuestions.length - 1) {
+                state.quizIndex++;
+                renderQuizQuestion();
+            } else {
+                showQuizFinalResult();
+            }
+        }
+
+        function showQuizFinalResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resScreen = document.getElementById('quiz-result-screen');
+            resScreen.classList.remove('hidden');
+
+            document.getElementById('quiz-final-score').textContent = `${state.quizScore} / 10`;
+
+            const emoji = document.getElementById('quiz-result-emoji');
+            const msg = document.getElementById('quiz-result-message');
+
+            if (state.quizScore >= 9) {
+                emoji.textContent = '🏆🌟';
+                msg.textContent = 'ممتاز يا بطل! أنت جاهز تماماً للامتحان، حفظك للدرس متقن جداً.';
+            } else if (state.quizScore >= 7) {
+                emoji.textContent = '👏🎯';
+                msg.textContent = 'عمل رائع جداً! راجع الأسئلة القليلة التي أخطأت بها وستحصل على العلامة الكاملة.';
+            } else {
+                emoji.textContent = '💪📖';
+                msg.textContent = 'بداية جيدة! ننصحك بالعودة إلى تبويب "الحفظ الذكي" ومراجعة التواريخ ثم إعادة المحاولة.';
+            }
+        }
+
+        function restartQuiz() {
+            state.quizIndex = 0;
+            state.quizScore = 0;
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        // =====================================================================
+        // 5. ميزة حفظ نسخة أوفلاين (Download Self-Contained HTML)
+        // =====================================================================
+        function downloadOfflineHTML() {
+            try {
+                // أخذ الكود الكامل للصفحة الحالية
+                const fullHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'تاريخ_لبنان_1920_1926_تفاعلي.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast('تم تحميل النسخة الأوفلاين بنجاح! يمكنك إرسالها عبر واتساب 📲', 'success');
+            } catch (e) {
+                showToast('حدث خطأ أثناء تحضير الملف للتحميل.', 'warning');
+            }
+        }
+
+        // تهيئة التطبيق عند التحميل
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSmartSections();
+            renderFlashcard();
+            initBlanksRound();
+            renderQuizQuestion();
+            updateOverallProgress();
+        });
+    </script>
+</body>
+</html>
